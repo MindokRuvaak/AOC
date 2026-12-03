@@ -3,3 +3,4 @@
 *.exe
 **/readFromFile*
 *.dat
+*.ps1

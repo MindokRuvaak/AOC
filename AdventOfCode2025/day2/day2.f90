@@ -1,78 +1,53 @@
 program day2
     use filereader
-    integer :: lfp
+    use Strings
+    integer :: lfp, limitsLength
     character(len=:), allocatable   :: fp
     character(len=:), allocatable   :: dataArray(:)
-    integer, dimension(2)           :: range
+    character(len=:), allocatable   :: rangeString(:)
     fp = "day2test.dat"
     lfp = len(fp)
     
     
     call readCSStringArray(resultArray=dataArray, fromFile=fp, lfromfp=lfp, seperator=',')
-    
-    do i=1, size(dataArray)
-        print *, dataArray(i)
-        range = findRange(rangeString = dataArray(i), strLen = len(dataArray(i)), seperator='-')
-        print *, range
-        call examineRange(from = range(1), to = range(2))
+    ! print*,size(dataArray)
+    do l=1, size(dataArray)
+        print*, l
+        ! , trim(dataArray(l)), len(dataArray(l)), len(trim(dataArray(l)))
+        call splitOn(results=rangeString, string=trim(dataArray(l)), strLen=len(trim(dataArray(l))), seperator='-')
+        print*, rangeString(0), rangeString(1)//"-"//rangeString(2)
+        read(rangeString(0), "(i10)") limitsLenth
+        ! if (l == 1) then
+        call examineRange(limitsLen=limitsLenth, rangeLo=rangeString(1), rangeHi=rangeString(2))
+        ! end if
     end do
 
 
 contains
 
-    function findRange(rangeString, strLen, seperator) result(limits)
-        integer, dimension(2) :: limits
-        integer, intent(in)                 :: strLen
-        character(len=strLen), intent(in)   :: rangeString
-        character, intent(in)               :: seperator
 
-        do i = 1, strLen
-            if (rangeString(i:i) == seperator) then
-                read(rangeString(:(i-1))), limits(1)
-                read(rangeString((i+1):)), limits(2)
-                exit
-            end if
-        end do
-    end function
-
-
-
-    subroutine examineRange(from, to)
-        integer, intent(in) :: from, to
-        integer :: sum
+    subroutine examineRange(limitsLen, rangeLo, rangeHi)
+        integer,                  intent(in)    :: limitsLen
+        character(len=limitsLen), intent(in)    :: rangeLo, rangeHi
+        character(len=1024)                     :: idString
+        integer :: sum, from, to, i
+        read(rangeLo,"(i10)") from
+        read(rangeHi,"(i10)") to
+        print*, from, to
         sum = 0
-        do concurrent (i = from:to)
-            if (isWrongId) then
-                sum = sum + i
-            end if
+        do i = from, to ! should be inclusive
+            ! write (idString, '(i1024)') i
+            ! if (sameTwice(idString, len(idString))) then
+            !     sum = sum + i
+            ! end if
         end do
     end subroutine
 
-    function isWrongId(idNum) result(bool)
-        integer idNum, digitCount, halfNum
-        logical bool
-        character(len=:), allocatable :: first, second
-        digitCount = numDigits(idNum)
-        halfNum = digitCount/2
-
-
-        if (mod(digitCount, 2) == 0 ) then
-            
-            bool = .true. ! temporary
-        else
-            bool = .false. ! any number with odd number of digits will be a valid id
-        end if
+    pure function sameTwice(string, stringLen) result(bool)
+        integer, intent(in):: stringLen
+        character(len=stringLen), intent(in) :: string
+        logical :: bool
+        bool = .false.
     end function
-
-
-    function numDigits(idNum) result(count)
-        integer idNum, temp, count
-        count = 0
-        temp = idNum
-        do while (temp /= 0)
-            temp = temp / 10
-            count = count + 1
-        end do
-        end function
 
 end program day2
